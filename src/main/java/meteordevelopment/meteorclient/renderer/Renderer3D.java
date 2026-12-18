@@ -90,6 +90,70 @@ public class Renderer3D {
         line(x1, y1, z1, x2, y2, z2, color, color);
     }
 
+    /**
+     * Camera-facing thick line (rendering backbone): a gradient quad whose
+     * world width scales with distance so thickness stays roughly constant
+     * on screen, an optional wider low-alpha glow quad behind it, and the
+     * stock anti-aliased line as a crisp core. thickness is in approximate
+     * screen pixels. Used by Tracers; falls back to a plain line when the
+     * geometry degenerates (line pointing straight at the camera).
+     */
+    public void thickLine(double x1, double y1, double z1, double x2, double y2, double z2,
+                          Color color1, Color color2, double thickness, boolean glow, double glowStrength) {
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
+
+        double dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+        double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length < 1e-6 || thickness <= 1) {
+            line(x1, y1, z1, x2, y2, z2, color1, color2);
+            return;
+        }
+        dx /= length; dy /= length; dz /= length;
+
+        // Side vector = direction x view direction, at the midpoint.
+        double mx = (x1 + x2) / 2 - camera.x, my = (y1 + y2) / 2 - camera.y, mz = (z1 + z2) / 2 - camera.z;
+        double mLength = Math.sqrt(mx * mx + my * my + mz * mz);
+        if (mLength < 1e-6) {
+            line(x1, y1, z1, x2, y2, z2, color1, color2);
+            return;
+        }
+        mx /= mLength; my /= mLength; mz /= mLength;
+
+        double sx = dy * mz - dz * my, sy = dz * mx - dx * mz, sz = dx * my - dy * mx;
+        double sLength = Math.sqrt(sx * sx + sy * sy + sz * sz);
+        if (sLength < 1e-6) {
+            line(x1, y1, z1, x2, y2, z2, color1, color2);
+            return;
+        }
+        sx /= sLength; sy /= sLength; sz /= sLength;
+
+        double dist1 = Math.sqrt(Math.pow(x1 - camera.x, 2) + Math.pow(y1 - camera.y, 2) + Math.pow(z1 - camera.z, 2));
+        double dist2 = Math.sqrt(Math.pow(x2 - camera.x, 2) + Math.pow(y2 - camera.y, 2) + Math.pow(z2 - camera.z, 2));
+        // ~0.0012 world units per pixel per block of distance keeps the
+        // on-screen thickness roughly constant across distances.
+        double half1 = thickness * 0.0006 * Math.max(dist1, 1);
+        double half2 = thickness * 0.0006 * Math.max(dist2, 1);
+
+        if (glow && glowStrength > 0) {
+            Color glow1 = new Color(color1.r, color1.g, color1.b, (int) (color1.a * 0.25 * glowStrength));
+            Color glow2 = new Color(color2.r, color2.g, color2.b, (int) (color2.a * 0.25 * glowStrength));
+            double g1 = half1 * 3, g2 = half2 * 3;
+            quad(x1 - sx * g1, y1 - sy * g1, z1 - sz * g1,
+                 x1 + sx * g1, y1 + sy * g1, z1 + sz * g1,
+                 x2 + sx * g2, y2 + sy * g2, z2 + sz * g2,
+                 x2 - sx * g2, y2 - sy * g2, z2 - sz * g2,
+                 glow1, glow2, glow2, glow1);
+        }
+
+        quad(x1 - sx * half1, y1 - sy * half1, z1 - sz * half1,
+             x1 + sx * half1, y1 + sy * half1, z1 + sz * half1,
+             x2 + sx * half2, y2 + sy * half2, z2 + sz * half2,
+             x2 - sx * half2, y2 - sy * half2, z2 - sz * half2,
+             color1, color2, color2, color1);
+
+        line(x1, y1, z1, x2, y2, z2, color1, color2);
+    }
+
     @SuppressWarnings("Duplicates")
     public void boxLines(double x1, double y1, double z1, double x2, double y2, double z2, Color color, int excludeDir) {
         lines.ensureCapacity(8, 24);

@@ -94,6 +94,13 @@ outline back). Not a module — settings live in **Config -> Rendering**:
   nearby highlights fade down toward near-opacity, distant ones stay at
   far-opacity, smoothly across each module's existing fade-distance.
 
+- **Tracers** (separate module, on the backbone): camera-facing thick
+  lines with adjustable `line-width` (approx. screen pixels, 1 = stock),
+  `gradient` fade along the line (segmented per quality preset),
+  `glow` + `glow-strength` halo, `through-walls` toggle (off = depth-
+  tested, only visible part shows), and near/far distance opacity over
+  its `fade-distance`. Anti-aliased core line stays on top. Render
+  quality Off = stock thin tracer.
 Already in stock Meteor, verified in code: line smoothing on the world
 line pipelines (`withLineSmooth()`), so ESP/tracer lines are anti-aliased
 without changes. Deferred (next phase, needs a compile/test loop first):
@@ -135,5 +142,6 @@ camera-facing lines — the hook points are `PostProcessShader`
       compare render-quality Off vs High.
 - [ ] Rendering: ESP Box mode + Storage ESP — gradient fill visible,
       nearby boxes fainter than distant ones (near/far opacity sliders).
+- [ ] Rendering: Tracers line-width/gradient/glow/through-walls on/off.
 - [ ] Rendering: FPS with many entities at High vs Low; Iris shader pack
       on/off if used.

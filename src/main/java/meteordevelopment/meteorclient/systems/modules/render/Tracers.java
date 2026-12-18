@@ -108,6 +108,62 @@ public class Tracers extends Module {
         .build()
     );
 
+    // Rendering backbone (Config -> Rendering quality preset controls these)
+
+    private final Setting<Double> lineWidth = sgAppearance.add(new DoubleSetting.Builder()
+        .name("line-width")
+        .description("Tracer thickness in approximate screen pixels. 1 = stock thin line.")
+        .defaultValue(2)
+        .range(1, 6)
+        .sliderMax(6)
+        .visible(() -> style.get() == TracerStyle.Lines)
+        .build()
+    );
+
+    private final Setting<Boolean> gradient = sgAppearance.add(new BoolSetting.Builder()
+        .name("gradient")
+        .description("Fade/brighten the tracer along its length, faint at you and full at the target.")
+        .defaultValue(true)
+        .visible(() -> style.get() == TracerStyle.Lines)
+        .build()
+    );
+
+    private final Setting<Boolean> glow = sgAppearance.add(new BoolSetting.Builder()
+        .name("glow")
+        .description("Soft glow halo around tracer lines.")
+        .defaultValue(true)
+        .visible(() -> style.get() == TracerStyle.Lines)
+        .build()
+    );
+
+    private final Setting<Double> glowStrength = sgAppearance.add(new DoubleSetting.Builder()
+        .name("glow-strength")
+        .description("Strength of the tracer glow halo.")
+        .defaultValue(1)
+        .range(0, 2)
+        .sliderMax(2)
+        .visible(() -> style.get() == TracerStyle.Lines && glow.get())
+        .build()
+    );
+
+    private final Setting<Boolean> throughWalls = sgAppearance.add(new BoolSetting.Builder()
+        .name("through-walls")
+        .description("Draw tracers through walls. Off = only the visible part of the line shows.")
+        .defaultValue(true)
+        .visible(() -> style.get() == TracerStyle.Lines)
+        .build()
+    );
+
+    private final Setting<Double> fadeDistance = sgAppearance.add(new DoubleSetting.Builder()
+        .name("fade-distance")
+        .description("Distance over which near/far opacity (Config -> Rendering) blends for tracers.")
+        .defaultValue(32)
+        .min(0)
+        .sliderMax(128)
+        .visible(() -> style.get() == TracerStyle.Lines)
+        .build()
+    );
+
     private final Setting<Integer> distanceOffscreen = sgAppearance.add(new IntSetting.Builder()
         .name("distance-offscreen")
         .description("Offscreen's distance from center.")
@@ -263,11 +319,68 @@ public class Tracers extends Module {
             if (target.get() == Target.Head) y += height;
             else if (target.get() == Target.Body) y += height / 2;
 
-            event.renderer.line(RenderUtils.center.x, RenderUtils.center.y, RenderUtils.center.z, x, y, z, color);
-            if (stem.get()) event.renderer.line(x, entity.getY(), z, x, entity.getY() + height, z, color);
+            drawTracer(event, entity, x, y, z, color);
+            if (stem.get()) {
+                var renderer = throughWalls.get() ? event.renderer : event.depthRenderer;
+                renderer.line(x, entity.getY(), z, x, entity.getY() + height, z, color);
+            }
 
             count++;
         }
+    }
+
+
+    private void drawTracer(Render3DEvent event, Entity entity, double x, double y, double z, Color color) {
+        var renderer = throughWalls.get() ? event.renderer : event.depthRenderer;
+        Config config = Config.get();
+
+        // Stock behaviour when the rendering backbone is off.
+        if (config == null || !config.renderQuality.get().enabled()) {
+            renderer.line(RenderUtils.center.x, RenderUtils.center.y, RenderUtils.center.z, x, y, z, color);
+            return;
+        }
+
+        // Near/far distance opacity (Config -> Rendering).
+        double dist = Math.sqrt(Math.pow(x - RenderUtils.center.x, 2)
+            + Math.pow(y - RenderUtils.center.y, 2)
+            + Math.pow(z - RenderUtils.center.z, 2));
+        double opacity = config.distanceOpacity(dist, fadeDistance.get());
+
+        Color end = new Color(color.r, color.g, color.b, (int) (color.a * opacity));
+        Color start = gradient.get()
+            ? new Color(color.r, color.g, color.b, (int) (color.a * opacity * 0.15))
+            : end;
+
+        // Segment the line so the gradient/fade is smooth along its length;
+        // segment count follows the quality preset.
+        int segments = switch (config.renderQuality.get()) {
+            case Low -> 4;
+            case Medium -> 8;
+            default -> 16;
+        };
+        if (!gradient.get()) segments = 1;
+
+        double x1 = RenderUtils.center.x, y1 = RenderUtils.center.y, z1 = RenderUtils.center.z;
+        for (int i = 0; i < segments; i++) {
+            double t1 = (double) i / segments;
+            double t2 = (double) (i + 1) / segments;
+            Color c1 = lerpColor(start, end, t1);
+            Color c2 = lerpColor(start, end, t2);
+            renderer.thickLine(
+                x1 + (x - x1) * t1, y1 + (y - y1) * t1, z1 + (z - z1) * t1,
+                x1 + (x - x1) * t2, y1 + (y - y1) * t2, z1 + (z - z1) * t2,
+                c1, c2, lineWidth.get(), glow.get(), glowStrength.get()
+            );
+        }
+    }
+
+    private static Color lerpColor(Color a, Color b, double t) {
+        return new Color(
+            (int) (a.r + (b.r - a.r) * t),
+            (int) (a.g + (b.g - a.g) * t),
+            (int) (a.b + (b.b - a.b) * t),
+            (int) (a.a + (b.a - a.a) * t)
+        );
     }
 
     @EventHandler
