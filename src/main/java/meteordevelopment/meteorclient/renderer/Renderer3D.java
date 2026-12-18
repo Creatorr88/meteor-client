@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.meteorclient.utils.world.Dir;
 import net.minecraft.client.Minecraft;
@@ -43,6 +44,35 @@ public class Renderer3D {
             .pipeline(trianglesPipeline)
             .mesh(triangles, matrices)
             .end();
+    }
+
+    // Gradient fills (rendering backbone; Config -> Rendering)
+
+    private static double gradientStrength() {
+        Config config = Config.get();
+        if (config == null || !config.renderQuality.get().enabled() || !config.gradientFills.get()) return 0;
+        return config.gradientStrength.get();
+    }
+
+    private static Color gradientColor(Color color, double brightness, double alphaScale) {
+        return new Color(
+            Math.min(255, (int) (color.r * brightness)),
+            Math.min(255, (int) (color.g * brightness)),
+            Math.min(255, (int) (color.b * brightness)),
+            Math.min(255, (int) (color.a * alphaScale))
+        );
+    }
+
+    /** Top-of-box gradient color: brighter and slightly more opaque. */
+    private static Color gradientTop(Color color, double strength) {
+        if (strength <= 0) return color;
+        return gradientColor(color, 1 + 0.35 * strength, 1 + 0.25 * strength);
+    }
+
+    /** Bottom-of-box gradient color: darker and more transparent. */
+    private static Color gradientBottom(Color color, double strength) {
+        if (strength <= 0) return color;
+        return gradientColor(color, 1 - 0.35 * strength, 1 - 0.55 * strength);
     }
 
     // Lines
@@ -134,7 +164,12 @@ public class Renderer3D {
     }
 
     public void quadVertical(double x1, double y1, double z1, double x2, double y2, double z2, Color color) {
-        quad(x1, y1, z1, x1, y2, z1, x2, y2, z2, x2, y1, z2, color);
+        double strength = gradientStrength();
+        if (strength <= 0) {
+            quad(x1, y1, z1, x1, y2, z1, x2, y2, z2, x2, y1, z2, color);
+        } else {
+            gradientQuadVertical(x1, y1, z1, x2, y2, z2, gradientTop(color, strength), gradientBottom(color, strength));
+        }
     }
 
     public void quadHorizontal(double x1, double y, double z1, double x2, double z2, Color color) {
@@ -182,14 +217,18 @@ public class Renderer3D {
     public void boxSides(double x1, double y1, double z1, double x2, double y2, double z2, Color color, int excludeDir) {
         triangles.ensureCapacity(8, 36);
 
-        int blb = triangles.vec3(x1, y1, z1).color(color).next();
-        int blf = triangles.vec3(x1, y1, z2).color(color).next();
-        int brb = triangles.vec3(x2, y1, z1).color(color).next();
-        int brf = triangles.vec3(x2, y1, z2).color(color).next();
-        int tlb = triangles.vec3(x1, y2, z1).color(color).next();
-        int tlf = triangles.vec3(x1, y2, z2).color(color).next();
-        int trb = triangles.vec3(x2, y2, z1).color(color).next();
-        int trf = triangles.vec3(x2, y2, z2).color(color).next();
+        double strength = gradientStrength();
+        Color bottom = gradientBottom(color, strength);
+        Color top = gradientTop(color, strength);
+
+        int blb = triangles.vec3(x1, y1, z1).color(bottom).next();
+        int blf = triangles.vec3(x1, y1, z2).color(bottom).next();
+        int brb = triangles.vec3(x2, y1, z1).color(bottom).next();
+        int brf = triangles.vec3(x2, y1, z2).color(bottom).next();
+        int tlb = triangles.vec3(x1, y2, z1).color(top).next();
+        int tlf = triangles.vec3(x1, y2, z2).color(top).next();
+        int trb = triangles.vec3(x2, y2, z1).color(top).next();
+        int trf = triangles.vec3(x2, y2, z2).color(top).next();
 
         if (excludeDir == 0) {
             // Bottom to top

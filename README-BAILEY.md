@@ -2,9 +2,9 @@
 
 Fork of latest Meteor Client master (commit `3407b83`, Minecraft **26.3**,
 Fabric Loader 0.19.5, Fabric API 0.162.0+26.3), stripped to the modules
-Bailey picked on 2026-12-18. Nothing else was restyled: original Meteor GUI,
-categories/tabs, and HUD are untouched. No shader backbone, no renames
-beyond the merges below.
+Bailey picked on 2026-12-18. Original Meteor GUI, categories/tabs, and HUD are untouched. Bailey later
+asked for a high-quality rendering upgrade, so the rendering backbone
+below was added on top; no renames beyond the merges.
 
 **Not compiled yet** — the build machine here doesn't have the RAM/JDK for
 Gradle + Loom. First build happens on Bailey's PC; paste any errors back.
@@ -74,6 +74,34 @@ outline, separator, scrollbar, slider, and Starscript colors
 Bailey's picks and adding blur would mean touching rendering, which the
 gameplan said not to do. Ask if you want it back.
 
+### Rendering backbone (added 2026-12-18 at Bailey's request)
+Original implementation, built on Meteor's existing framebuffer
+post-process infrastructure (the ESP/storage outline shader already
+rendered entities/storage into an off-screen target and composited an
+outline back). Not a module — settings live in **Config -> Rendering**:
+
+- `render-quality` — Off / Low / Medium / High (default High).
+  Off restores stock Meteor rendering. Lower presets cap the outline
+  shader's search radius (Low 2px, Medium 4px) as a performance
+  safeguard; with an Iris shader pack active the radius is capped at 4px.
+- `glow-softness` — smooth (smoothstep) glow falloff in the outline
+  shader, plus distance-weighted colour blending where outlines overlap.
+- `gradient-fills` + `gradient-strength` — brighter-top / darker-bottom
+  gradient on box fills (ESP, Storage ESP, Block ESP, Marker — everything
+  drawn through the shared `Renderer3D.boxSides`/`quadVertical`) and on
+  the outline shader's fill.
+- `near-opacity` / `far-opacity` — ESP and Storage ESP distance fade:
+  nearby highlights fade down toward near-opacity, distant ones stay at
+  far-opacity, smoothly across each module's existing fade-distance.
+
+Already in stock Meteor, verified in code: line smoothing on the world
+line pipelines (`withLineSmooth()`), so ESP/tracer lines are anti-aliased
+without changes. Deferred (next phase, needs a compile/test loop first):
+true resolution-scaled post-process, multi-pass blur bloom, and thick
+camera-facing lines — the hook points are `PostProcessShader`
+(framebuffer + composite), `MeteorRenderPipelines.POST_OUTLINE`, and
+`Renderer3D.line/boxLines`.
+
 ### Other small deviations / notes
 - **ElytraFly chest swap:** Chest Swap was deleted, so its swap was inlined
   into ElytraFly (`swapChest()`): toggling ElytraFly still swaps
@@ -103,3 +131,9 @@ gameplan said not to do. Ask if you want it back.
 - [ ] ElytraFly chest swap on toggle (chestplate ↔ elytra both ways).
 - [ ] HighwayBuilder, Swarm command (`.swarm`), Notebot, Packet Logger.
 - [ ] KillAura, AutoEat, AutoArmor, AutoTool still behave.
+- [ ] Rendering: ESP in Shader mode — glow looks smooth, not stepped;
+      compare render-quality Off vs High.
+- [ ] Rendering: ESP Box mode + Storage ESP — gradient fill visible,
+      nearby boxes fainter than distant ones (near/far opacity sliders).
+- [ ] Rendering: FPS with many entities at High vs Low; Iris shader pack
+      on/off if used.

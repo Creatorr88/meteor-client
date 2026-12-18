@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.systems.config;
 
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.renderer.Fonts;
+import meteordevelopment.meteorclient.renderer.RenderQuality;
 import meteordevelopment.meteorclient.renderer.text.FontFace;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.System;
@@ -28,6 +29,7 @@ public class Config extends System<Config> {
     public final Settings settings = new Settings();
 
     private final SettingGroup sgVisual = settings.createGroup("Visual");
+    private final SettingGroup sgRendering = settings.createGroup("Rendering");
     private final SettingGroup sgModules = settings.createGroup("Modules");
     private final SettingGroup sgChat = settings.createGroup("Chat");
     private final SettingGroup sgRotations = settings.createGroup("Rotations");
@@ -132,6 +134,77 @@ public class Config extends System<Config> {
         .defaultValue(true)
         .build()
     );
+
+    // Rendering (Bailey's rendering backbone; not a module)
+
+    public final Setting<RenderQuality> renderQuality = sgRendering.add(new EnumSetting.Builder<RenderQuality>()
+        .name("render-quality")
+        .description("Quality preset for ESP/chams outlines, gradient fills and distance opacity. Off = stock Meteor rendering.")
+        .defaultValue(RenderQuality.High)
+        .build()
+    );
+
+    public final Setting<Double> glowSoftness = sgRendering.add(new DoubleSetting.Builder()
+        .name("glow-softness")
+        .description("How smoothly the ESP/storage outline glow fades out. 0 = hard edge.")
+        .visible(() -> renderQuality.get().enabled())
+        .defaultValue(0.7)
+        .range(0, 1)
+        .sliderMax(1)
+        .build()
+    );
+
+    public final Setting<Boolean> gradientFills = sgRendering.add(new BoolSetting.Builder()
+        .name("gradient-fills")
+        .description("Gradient (brighter top, darker bottom) fills on ESP/storage/marker boxes and outline fill.")
+        .visible(() -> renderQuality.get().enabled())
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Double> gradientStrength = sgRendering.add(new DoubleSetting.Builder()
+        .name("gradient-strength")
+        .description("Strength of the gradient fill effect.")
+        .visible(() -> renderQuality.get().enabled() && gradientFills.get())
+        .defaultValue(0.45)
+        .range(0, 1)
+        .sliderMax(1)
+        .build()
+    );
+
+    public final Setting<Double> nearOpacity = sgRendering.add(new DoubleSetting.Builder()
+        .name("near-opacity")
+        .description("ESP/storage opacity when very close. Lower = nearby highlights fade down.")
+        .visible(() -> renderQuality.get().enabled())
+        .defaultValue(0.25)
+        .range(0, 1)
+        .sliderMax(1)
+        .build()
+    );
+
+    public final Setting<Double> farOpacity = sgRendering.add(new DoubleSetting.Builder()
+        .name("far-opacity")
+        .description("ESP/storage opacity at and beyond the fade distance. Higher = distant highlights stay visible.")
+        .visible(() -> renderQuality.get().enabled())
+        .defaultValue(1.0)
+        .range(0, 1)
+        .sliderMax(1)
+        .build()
+    );
+
+    /**
+     * Near/far distance opacity multiplier for ESP-style rendering.
+     * Close highlights fade toward near-opacity, distant ones toward
+     * far-opacity, smoothly across the module's fade distance.
+     * Returns the stock Meteor fade curve when render quality is Off.
+     */
+    public double distanceOpacity(double distance, double fadeDistance) {
+        if (fadeDistance <= 0) return 1;
+        double t = Math.min(distance / fadeDistance, 1);
+        if (!renderQuality.get().enabled()) return t;
+        double smooth = t * t * (3 - 2 * t);
+        return nearOpacity.get() + (farOpacity.get() - nearOpacity.get()) * smooth;
+    }
 
     // Modules
 
