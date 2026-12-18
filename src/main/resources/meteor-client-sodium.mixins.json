@@ -8,8 +8,6 @@
     "SodiumBlockRendererMixin",
     "SodiumChunkBuilderMeshingTaskMixin",
     "SodiumDefaultFluidRendererMixin",
-    "SodiumFluidRendererImplDefaultRenderContextMixin",
-    "SodiumFluidRendererImplMixin",
     "SodiumLightDataAccessMixin",
     "SodiumWorldRendererMixin"
   ],

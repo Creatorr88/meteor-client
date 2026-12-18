@@ -62,4 +62,12 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     private void cancelTransformations(PoseStack poseStack, float partialTicks, HumanoidArm arm, float useItemRemainingTicks, int useDuration, CallbackInfo ci) {
         if (Modules.get().get(HandView.class).disableFoodAnimation()) ci.cancel();
     }
+
+    // HandView eat-position slider: shift after the vanilla eat transform so
+    // 0 stays centered and the hand XYZ/scale/rotation settings still apply on top.
+    @Inject(method = "applyEatTransform", at = @At("RETURN"))
+    private void applyEatPosition(PoseStack poseStack, float partialTicks, HumanoidArm arm, float useItemRemainingTicks, int useDuration, CallbackInfo ci) {
+        double shift = Modules.get().get(HandView.class).eatPositionShift(arm == HumanoidArm.RIGHT, useItemRemainingTicks, useDuration);
+        if (shift != 0) poseStack.translate((float) shift, 0, 0);
+    }
 }

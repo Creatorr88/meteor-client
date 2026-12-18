@@ -143,6 +143,12 @@ public class Offhand extends Module {
         sentMessage = false;
         isClicking = false;
         currentItem = preferreditem.get();
+        Modules.get().syncMergedChildren(this, true);
+    }
+
+    @Override
+    public void onDeactivate() {
+        Modules.get().syncMergedChildren(this, false);
     }
 
     @EventHandler(priority = HIGHEST + 999)

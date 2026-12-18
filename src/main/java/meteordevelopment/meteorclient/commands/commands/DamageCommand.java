@@ -10,7 +10,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import meteordevelopment.meteorclient.commands.Command;
 import meteordevelopment.meteorclient.systems.modules.Modules;
-import meteordevelopment.meteorclient.systems.modules.movement.NoFall;
 import meteordevelopment.meteorclient.systems.modules.player.AntiHunger;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -40,9 +39,6 @@ public class DamageCommand extends Command {
     }
 
     private void damagePlayer(int amount) {
-        boolean noFall = Modules.get().isActive(NoFall.class);
-        if (noFall) Modules.get().get(NoFall.class).toggle();
-
         boolean antiHunger = Modules.get().isActive(AntiHunger.class);
         if (antiHunger) Modules.get().get(AntiHunger.class).toggle();
 
@@ -55,7 +51,6 @@ public class DamageCommand extends Command {
 
         sendPositionPacket(pos.x, pos.y, pos.z, true);
 
-        if (noFall) Modules.get().get(NoFall.class).toggle();
         if (antiHunger) Modules.get().get(AntiHunger.class).toggle();
     }
 

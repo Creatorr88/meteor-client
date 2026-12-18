@@ -13,7 +13,6 @@ import meteordevelopment.meteorclient.events.entity.player.JumpVelocityMultiplie
 import meteordevelopment.meteorclient.events.entity.player.PlayerMoveEvent;
 import meteordevelopment.meteorclient.mixininterface.ICamera;
 import meteordevelopment.meteorclient.systems.modules.Modules;
-import meteordevelopment.meteorclient.systems.modules.combat.Hitboxes;
 import meteordevelopment.meteorclient.systems.modules.movement.*;
 import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.ElytraFly;
 import meteordevelopment.meteorclient.systems.modules.render.ESP;
@@ -29,8 +28,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -44,46 +41,13 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
-    @Inject(method = {"isInWater", "isInLava"}, at = @At("HEAD"), cancellable = true)
-    private void onIsInFluid(CallbackInfoReturnable<Boolean> cir) {
-        if ((Object) this != mc.player) return;
 
-        Flight flight = Modules.get().get(Flight.class);
-        NoSlow noSlow = Modules.get().get(NoSlow.class);
-        if (flight.isActive() || noSlow.fluidDrag()) cir.setReturnValue(false);
-    }
 
-    @Inject(method = {"onAboveBubbleColumn", "onInsideBubbleColumn"}, at = @At("HEAD"))
-    private void onBubbleColumn(CallbackInfo ci) {
-        if ((Object) this != mc.player) return;
-
-        Jesus jesus = Modules.get().get(Jesus.class);
-        if (jesus.isActive()) {
-            jesus.isInBubbleColumn = true;
-        }
-    }
-
-    @ModifyExpressionValue(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isUnderWater()Z"))
-    private boolean isSubmergedInWater(boolean submerged) {
-        if ((Object) this != mc.player) return submerged;
-
-        if (Modules.get().get(NoSlow.class).fluidDrag()) return false;
-        if (Modules.get().get(Flight.class).isActive()) return false;
-        return submerged;
-    }
 
     @ModifyArgs(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;push(DDD)V"))
     private void onPushAwayFrom(Args args, Entity entity) {
-        Velocity velocity = Modules.get().get(Velocity.class);
-
-        // Velocity
-        if ((Object) this == mc.player && velocity.isActive() && velocity.entityPush.get()) {
-            double multiplier = velocity.entityPushAmount.get();
-            args.set(0, (double) args.get(0) * multiplier);
-            args.set(2, (double) args.get(2) * multiplier);
-        }
         // FakePlayerEntity
-        else if (entity instanceof FakePlayerEntity player && player.doNotPush) {
+        if (entity instanceof FakePlayerEntity player && player.doNotPush) {
             args.set(0, 0.0);
             args.set(2, 0.0);
         }
@@ -114,14 +78,6 @@ public abstract class EntityMixin {
         return original;
     }
 
-    @ModifyExpressionValue(method = "getBlockSpeedFactor", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;"))
-    private Block modifyBlockSpeedFactor(Block original) {
-        if ((Object) this != mc.player) return original;
-
-        if (original == Blocks.SOUL_SAND && Modules.get().get(NoSlow.class).soulSand()) return Blocks.STONE;
-        if (original == Blocks.HONEY_BLOCK && Modules.get().get(NoSlow.class).honeyBlock()) return Blocks.STONE;
-        return original;
-    }
 
     @ModifyReturnValue(method = "isInvisibleTo", at = @At("RETURN"))
     private boolean isInvisibleToCanceller(boolean original) {
@@ -137,11 +93,6 @@ public abstract class EntityMixin {
         if (Modules.get().get(NoRender.class).noGlowing()) cir.setReturnValue(false);
     }
 
-    @Inject(method = "getPickRadius", at = @At("HEAD"), cancellable = true)
-    private void onGetPickRadius(CallbackInfoReturnable<Float> cir) {
-        double v = Modules.get().get(Hitboxes.class).getEntityValue((Entity) (Object) this);
-        if (v != 0) cir.setReturnValue((float) v);
-    }
 
     @Inject(method = "isInvisibleTo", at = @At("HEAD"), cancellable = true)
     private void onIsInvisibleTo(Player player, CallbackInfoReturnable<Boolean> cir) {
@@ -166,10 +117,6 @@ public abstract class EntityMixin {
         return original;
     }
 
-    @ModifyReturnValue(method = "isSuppressingBounce", at = @At("RETURN"))
-    private boolean cancelBounce(boolean original) {
-        return Modules.get().get(NoFall.class).cancelBounce() || original;
-    }
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void updateTurn(double xo, double yo, CallbackInfo ci) {

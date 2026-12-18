@@ -53,6 +53,16 @@ public class HandView extends Module {
         .build()
     );
 
+    public final Setting<Double> eatPosition = sgGeneral.add(new DoubleSetting.Builder()
+        .name("eat-position")
+        .description("Where the item eats on screen. 0 = center, negative = toward the other side, positive = toward the hand's side. Mirrored for the offhand. Hand position/scale/rotation settings still apply.")
+        .defaultValue(0)
+        .range(-1, 1)
+        .sliderRange(-1, 1)
+        .decimalPlaces(2)
+        .build()
+    );
+
     public final Setting<Boolean> swordSlash = sgGeneral.add(new BoolSetting.Builder()
         .name("sword-slash")
         .description("Replaces the sword swing animation with the offhand idle animation.")
@@ -235,6 +245,16 @@ public class HandView extends Module {
 
     public boolean disableFoodAnimation() {
         return isActive() && disableFoodAnimation.get();
+    }
+
+    /** Extra X shift for the eat/drink animation. 0 = vanilla (center of screen). */
+    public double eatPositionShift(boolean rightArm, float useItemRemainingTicks, int useDuration) {
+        if (!isActive() || disableFoodAnimation.get() || eatPosition.get() == 0 || useDuration <= 0) return 0;
+        double progress = 1.0 - (useItemRemainingTicks / (double) useDuration);
+        progress = Math.max(0, Math.min(1, progress));
+        double ease = 1.0 - Math.pow(progress, 27);
+        double side = rightArm ? 1 : -1;
+        return side * eatPosition.get() * 0.56 * ease;
     }
 
     public boolean swordSlash() {

@@ -5,7 +5,6 @@
 
 package meteordevelopment.meteorclient.commands.commands;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -21,7 +20,6 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.misc.swarm.Swarm;
 import meteordevelopment.meteorclient.systems.modules.misc.swarm.SwarmConnection;
 import meteordevelopment.meteorclient.systems.modules.misc.swarm.SwarmWorker;
-import meteordevelopment.meteorclient.systems.modules.world.InfinityMiner;
 import meteordevelopment.meteorclient.utils.misc.text.MeteorClickEvent;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import net.minecraft.ChatFormatting;
@@ -34,7 +32,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
 import java.util.Random;
 
 public class SwarmCommand extends Command {
@@ -181,75 +178,6 @@ public class SwarmCommand extends Command {
             )
         );
 
-        builder.then(literal("infinity-miner").executes(context -> {
-                Swarm swarm = Modules.get().get(Swarm.class);
-                if (swarm.isActive()) {
-                    if (swarm.isHost()) {
-                        swarm.host.sendMessage(context.getInput());
-                    } else if (swarm.isWorker()) {
-                        runInfinityMiner();
-                    }
-                } else {
-                    throw SWARM_NOT_ACTIVE.create();
-                }
-                return SINGLE_SUCCESS;
-            })
-            .then(argument("target", BlockStateArgument.block(REGISTRY_ACCESS)).executes(context -> {
-                    Swarm swarm = Modules.get().get(Swarm.class);
-                    if (swarm.isActive()) {
-                        if (swarm.isHost()) {
-                            swarm.host.sendMessage(context.getInput());
-                        } else if (swarm.isWorker()) {
-                            Modules.get().get(InfinityMiner.class).targetBlocks.set(List.of(context.getArgument("target", BlockInput.class).getState().getBlock()));
-                            runInfinityMiner();
-                        }
-                    } else {
-                        throw SWARM_NOT_ACTIVE.create();
-                    }
-                    return SINGLE_SUCCESS;
-                })
-                .then(argument("repair", BlockStateArgument.block(REGISTRY_ACCESS)).executes(context -> {
-                    Swarm swarm = Modules.get().get(Swarm.class);
-                    if (swarm.isActive()) {
-                        if (swarm.isHost()) {
-                            swarm.host.sendMessage(context.getInput());
-                        } else if (swarm.isWorker()) {
-                            Modules.get().get(InfinityMiner.class).targetBlocks.set(List.of(context.getArgument("target", BlockInput.class).getState().getBlock()));
-                            Modules.get().get(InfinityMiner.class).repairBlocks.set(List.of(context.getArgument("repair", BlockInput.class).getState().getBlock()));
-                            runInfinityMiner();
-                        }
-                    } else {
-                        throw SWARM_NOT_ACTIVE.create();
-                    }
-                    return SINGLE_SUCCESS;
-                })))
-            .then(literal("logout").then(argument("logout", BoolArgumentType.bool()).executes(context -> {
-                Swarm swarm = Modules.get().get(Swarm.class);
-                if (swarm.isActive()) {
-                    if (swarm.isHost()) {
-                        swarm.host.sendMessage(context.getInput());
-                    } else if (swarm.isWorker()) {
-                        Modules.get().get(InfinityMiner.class).logOut.set(BoolArgumentType.getBool(context, "logout"));
-                    }
-                } else {
-                    throw SWARM_NOT_ACTIVE.create();
-                }
-                return SINGLE_SUCCESS;
-            })))
-            .then(literal("walkhome").then(argument("walkhome", BoolArgumentType.bool()).executes(context -> {
-                Swarm swarm = Modules.get().get(Swarm.class);
-                if (swarm.isActive()) {
-                    if (swarm.isHost()) {
-                        swarm.host.sendMessage(context.getInput());
-                    } else if (swarm.isWorker()) {
-                        Modules.get().get(InfinityMiner.class).walkHome.set(BoolArgumentType.getBool(context, "walkhome"));
-                    }
-                } else {
-                    throw SWARM_NOT_ACTIVE.create();
-                }
-                return SINGLE_SUCCESS;
-            }))));
-
         builder.then(literal("mine")
             .then(argument("block", BlockStateArgument.block(REGISTRY_ACCESS)).executes(context -> {
                 Swarm swarm = Modules.get().get(Swarm.class);
@@ -369,12 +297,6 @@ public class SwarmCommand extends Command {
         })));
     }
 
-    private void runInfinityMiner() {
-        InfinityMiner infinityMiner = Modules.get().get(InfinityMiner.class);
-        infinityMiner.disable();
-//        infinityMiner.smartModuleToggle.set(true);
-        infinityMiner.enable();
-    }
 
     private void scatter(int radius) {
         Random random = new Random();

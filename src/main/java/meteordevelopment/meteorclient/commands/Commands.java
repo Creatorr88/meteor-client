@@ -36,7 +36,6 @@ public class Commands {
         add(new DamageCommand());
         add(new DropCommand());
         add(new EnchantCommand());
-        add(new FakePlayerCommand());
         add(new FriendsCommand());
         add(new CommandsCommand());
         add(new InventoryCommand());
@@ -65,7 +64,6 @@ public class Commands {
         add(new RotationCommand());
         add(new WaypointCommand());
         add(new InputCommand());
-        add(new WaspCommand());
         add(new LocateCommand());
         add(new HelpCommand());
 

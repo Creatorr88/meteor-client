@@ -16,7 +16,6 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import meteordevelopment.meteorclient.mixininterface.IEntityRenderState;
 import meteordevelopment.meteorclient.mixininterface.ILevelRenderer;
 import meteordevelopment.meteorclient.systems.modules.Modules;
-import meteordevelopment.meteorclient.systems.modules.render.BlockSelection;
 import meteordevelopment.meteorclient.systems.modules.render.ESP;
 import meteordevelopment.meteorclient.systems.modules.render.NoRender;
 import meteordevelopment.meteorclient.utils.OutlineRenderCommandQueue;
@@ -59,10 +58,6 @@ public abstract class LevelRendererMixin implements ILevelRenderer {
         ci.cancel();
     }
 
-    @Inject(method = "submitBlockOutline", at = @At("HEAD"), cancellable = true)
-    private void onDrawHighlightedHitOutline(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LevelRenderState levelRenderState, CallbackInfo ci) {
-        if (Modules.get().isActive(BlockSelection.class)) ci.cancel();
-    }
 
     // No Render
 

@@ -12,6 +12,7 @@ import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.meteorclient.utils.player.SlotUtils;
@@ -57,6 +58,12 @@ public class AutoMend extends Module {
     @Override
     public void onActivate() {
         didMove = false;
+        Modules.get().syncMergedChildren(this, true);
+    }
+
+    @Override
+    public void onDeactivate() {
+        Modules.get().syncMergedChildren(this, false);
     }
 
     @EventHandler

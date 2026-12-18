@@ -176,7 +176,7 @@ public class ModulesScreen extends TabScreen {
     // Favorites
 
     protected Cell<WWindow> createFavorites(WContainer c) {
-        boolean hasFavorites = Modules.get().getAll().stream().anyMatch(module -> module.favorite);
+        boolean hasFavorites = Modules.get().getAll().stream().anyMatch(module -> module.favorite && !module.hidden);
         if (!hasFavorites) return null;
 
         WWindow w = theme.window("Favorites");
@@ -201,7 +201,7 @@ public class ModulesScreen extends TabScreen {
         List<Module> modules = new ArrayList<>();
 
         for (Module module : Modules.get().getAll()) {
-            if (module.favorite) {
+            if (module.favorite && !module.hidden) {
                 modules.add(module);
             }
         }
@@ -240,7 +240,7 @@ public class ModulesScreen extends TabScreen {
             List<Module> moduleList = new ArrayList<>();
             for (Category category : Modules.loopCategories()) {
                 for (Module module : Modules.get().getGroup(category)) {
-                    if (!Config.get().hiddenModules.get().contains(module)) {
+                    if (!module.hidden && !Config.get().hiddenModules.get().contains(module)) {
                         moduleList.add(module);
                     }
                 }

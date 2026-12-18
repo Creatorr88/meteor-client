@@ -49,6 +49,8 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
     public boolean toggleOnBindRelease = false;
     public boolean chatFeedback = true;
     public boolean favorite = false;
+    /** Merged child modules stay registered/working but are hidden from the GUI list. */
+    public boolean hidden = false;
 
     public Module(Category category, String name, String description, String... aliases) {
         if (name.contains(" "))

@@ -19,6 +19,7 @@ import meteordevelopment.meteorclient.gui.widgets.pressable.WCheckbox;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WMinus;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -32,6 +33,16 @@ public class Marker extends Module {
 
     public Marker() {
         super(Categories.Render, "marker", "Renders shapes. Useful for large scale projects");
+    }
+
+    @Override
+    public void onActivate() {
+        Modules.get().syncMergedChildren(this, true);
+    }
+
+    @Override
+    public void onDeactivate() {
+        Modules.get().syncMergedChildren(this, false);
     }
 
     @EventHandler

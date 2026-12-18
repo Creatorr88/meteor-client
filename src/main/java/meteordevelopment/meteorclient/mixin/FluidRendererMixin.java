@@ -10,14 +10,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.render.Xray;
-import meteordevelopment.meteorclient.systems.modules.world.Ambience;
-import meteordevelopment.meteorclient.utils.render.color.Color;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -33,7 +30,6 @@ public abstract class FluidRendererMixin {
     @Unique
     private static final ThreadLocal<Integer> ALPHAS = ThreadLocal.withInitial(() -> -1);
     @Unique
-    private static final ThreadLocal<Boolean> AMBIENT = ThreadLocal.withInitial(() -> false);
     @Unique
     private static final ThreadLocal<Boolean> FORCE_XRAY_FLUID_SIDES = ThreadLocal.withInitial(() -> false);
     @Unique
@@ -46,9 +42,6 @@ public abstract class FluidRendererMixin {
 
     @Inject(method = "tesselate", at = @At("HEAD"), cancellable = true)
     private void onTesselate(BlockAndTintGetter level, BlockPos pos, FluidRenderer.Output output, BlockState blockState, FluidState fluidState, CallbackInfo ci) {
-        Ambience ambience = Modules.get().get(Ambience.class);
-        AMBIENT.set(ambience.isActive() && ambience.customLavaColor.get() && fluidState.is(FluidTags.LAVA));
-
         // Xray and Wallhack
         int alpha = Xray.getFluidAlpha(fluidState, pos);
 
@@ -79,11 +72,7 @@ public abstract class FluidRendererMixin {
     private void onVertex(VertexConsumer builder, float x, float y, float z, int color, float u, float v, int lightCoords, CallbackInfo ci) {
         int alpha = ALPHAS.get();
 
-        if (AMBIENT.get()) {
-            Color c = Modules.get().get(Ambience.class).lavaColor.get();
-            vertex(builder, x, y, z, c.r, c.g, c.b, (alpha != -1 ? alpha : c.a), u, v, lightCoords);
-            ci.cancel();
-        } else if (alpha != -1) {
+        if (alpha != -1) {
             int red = ARGB.red(color);
             int green = ARGB.green(color);
             int blue = ARGB.blue(color);
@@ -101,14 +90,6 @@ public abstract class FluidRendererMixin {
     private ChunkSectionLayer onGetBuilderLayer(ChunkSectionLayer layer) {
         int alpha = ALPHAS.get();
         if (alpha > 0 && alpha < 255) return ChunkSectionLayer.TRANSLUCENT;
-
-        if (AMBIENT.get()) {
-            Ambience ambience = Modules.get().get(Ambience.class);
-            int a = ambience.lavaColor.get().a;
-            if (ambience.isActive() && ambience.customLavaColor.get() && a > 0 && a < 255) {
-                return ChunkSectionLayer.TRANSLUCENT;
-            }
-        }
 
         return layer;
     }

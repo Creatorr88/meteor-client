@@ -14,6 +14,7 @@ import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.systems.friends.Friends;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.entity.EntityUtils;
 import meteordevelopment.meteorclient.utils.player.PlayerUtils;
 import meteordevelopment.meteorclient.utils.render.NametagUtils;
@@ -223,6 +224,16 @@ public class ESP extends Module {
 
     public ESP() {
         super(Categories.Render, "esp", "Renders entities through walls.");
+    }
+
+    @Override
+    public void onActivate() {
+        Modules.get().syncMergedChildren(this, true);
+    }
+
+    @Override
+    public void onDeactivate() {
+        Modules.get().syncMergedChildren(this, false);
     }
 
     // Box

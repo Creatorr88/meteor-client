@@ -8,17 +8,11 @@ package meteordevelopment.meteorclient.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import meteordevelopment.meteorclient.systems.modules.Modules;
-import meteordevelopment.meteorclient.systems.modules.render.BreakIndicators;
 import meteordevelopment.meteorclient.systems.modules.render.ESP;
 import meteordevelopment.meteorclient.systems.modules.render.NoRender;
-import meteordevelopment.meteorclient.systems.modules.world.Ambience;
-import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
 import net.minecraft.client.renderer.extract.LevelExtractor;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.WeatherRenderState;
 import net.minecraft.client.renderer.state.level.WorldBorderRenderState;
 import net.minecraft.world.level.border.WorldBorder;
@@ -94,26 +88,9 @@ public abstract class LevelExtractorMixin {
         return original;
     }
 
-    @Inject(
-        method = "extract",
-        at = @At(
-            value = "FIELD",
-            target = "Lnet/minecraft/client/renderer/state/level/LevelRenderState;cloudColor:I",
-            opcode = org.objectweb.asm.Opcodes.PUTFIELD,
-            shift = At.Shift.AFTER
-        )
-    )
-    private void extractLevel$cloudColor(DeltaTracker deltaTracker, Camera camera, float worldPartialTicks, CallbackInfo ci) {
-        Ambience ambience = Modules.get().get(Ambience.class);
-        LevelRenderState levelRenderState = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
-        if (ambience.isActive() && ambience.customCloudColor.get()) {
-            levelRenderState.cloudColor = ambience.cloudColor.get().getPacked();
-        }
-    }
-
     @Inject(method = "extractBlockDestroyAnimation", at = @At("HEAD"), cancellable = true)
     private void onExtractBlockDestroyAnimation(CallbackInfo ci) {
-        if (Modules.get().isActive(BreakIndicators.class) || Modules.get().get(NoRender.class).noBlockBreakOverlay()) {
+        if (Modules.get().get(NoRender.class).noBlockBreakOverlay()) {
             ci.cancel();
         }
     }

@@ -20,6 +20,7 @@ import meteordevelopment.meteorclient.events.meteor.KeyInputEvent;
 import meteordevelopment.meteorclient.events.meteor.ModuleBindChangedEvent;
 import meteordevelopment.meteorclient.events.meteor.MouseClickEvent;
 import meteordevelopment.meteorclient.pathing.BaritoneUtils;
+import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.System;
@@ -30,7 +31,6 @@ import meteordevelopment.meteorclient.systems.modules.misc.*;
 import meteordevelopment.meteorclient.systems.modules.misc.swarm.Swarm;
 import meteordevelopment.meteorclient.systems.modules.movement.*;
 import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.ElytraFly;
-import meteordevelopment.meteorclient.systems.modules.movement.speed.Speed;
 import meteordevelopment.meteorclient.systems.modules.player.*;
 import meteordevelopment.meteorclient.systems.modules.render.*;
 import meteordevelopment.meteorclient.systems.modules.render.blockesp.BlockESP;
@@ -82,6 +82,7 @@ public class Modules extends System<Modules> {
         initRender();
         initWorld();
         initMisc();
+        setupMergedModules();
     }
 
     @Override
@@ -162,6 +163,7 @@ public class Modules extends System<Modules> {
         Object2IntMap<Pair<Module, String>> modules = new Object2IntOpenHashMap<>();
 
         for (Module module : this.moduleInstances.values()) {
+            if (module.hidden) continue;
             String title = module.title;
             int score = Utils.searchLevenshteinDefault(title, text, false);
 
@@ -188,6 +190,7 @@ public class Modules extends System<Modules> {
         Map<Module, Integer> modules = new ValueComparableMap<>(Comparator.naturalOrder());
 
         for (Module module : this.moduleInstances.values()) {
+            if (module.hidden) continue;
             int lowest = Integer.MAX_VALUE;
             for (SettingGroup sg : module.settings) {
                 for (Setting<?> setting : sg) {
@@ -199,6 +202,76 @@ public class Modules extends System<Modules> {
         }
 
         return modules.keySet();
+    }
+
+    // Surface-level merges: child modules keep working internally (mixins and
+    // Modules.get(Child.class) calls untouched) but are hidden from the GUI.
+    // Each child gets a toggle + its settings inside the parent module.
+    private final Map<Module, List<Pair<Module, Setting<Boolean>>>> mergedChildren = new Reference2ReferenceOpenHashMap<>();
+
+    private void setupMergedModules() {
+        // ESP: Entities = ESP's own settings; Blocks = BlockESP + StorageESP.
+        merge(ESP.class, LightOverlay.class, "Light", "light");
+        merge(ESP.class, BlockESP.class, "Blocks", "blocks");
+        merge(ESP.class, StorageESP.class, "Blocks", "storage");
+        merge(ESP.class, ItemHighlight.class, "Items", "items");
+        merge(ESP.class, Chams.class, "Chams", "chams");
+        merge(ESP.class, Nametags.class, "Nametags", "nametags");
+        merge(ESP.class, WallHack.class, "Wall Hack", "wall-hack");
+        merge(Offhand.class, AutoTotem.class, "Auto Totem", "auto-totem");
+        merge(AutoMend.class, AutoEXP.class, "Auto EXP", "auto-exp");
+        merge(Marker.class, Breadcrumbs.class, "Breadcrumbs", "breadcrumbs");
+    }
+
+    private void merge(Class<? extends Module> parentClass, Class<? extends Module> childClass, String section, String toggleName) {
+        Module parent = get(parentClass);
+        Module child = get(childClass);
+        if (parent == null || child == null) return;
+        child.hidden = true;
+
+        SettingGroup group = null;
+        for (SettingGroup g : parent.settings) {
+            if (g.name.equals(section)) { group = g; break; }
+        }
+        if (group == null) group = parent.settings.createGroup(section);
+
+        Setting<Boolean> toggle = group.add(new BoolSetting.Builder()
+            .name(toggleName)
+            .description("Enables " + child.title + " while " + parent.title + " is on.")
+            .defaultValue(false)
+            .onChanged(enabled -> {
+                if (parent.isActive()) {
+                    if (enabled) child.enable(); else child.disable();
+                }
+            })
+            .build());
+        mergedChildren.computeIfAbsent(parent, _ -> new ArrayList<>()).add(Pair.of(child, toggle));
+
+        for (SettingGroup childGroup : child.settings) {
+            SettingGroup target = group;
+            if (!childGroup.name.equals("General")) {
+                String subName = section + " - " + childGroup.name;
+                target = null;
+                for (SettingGroup g : parent.settings) {
+                    if (g.name.equals(subName)) { target = g; break; }
+                }
+                if (target == null) target = parent.settings.createGroup(subName);
+            }
+            for (Setting<?> setting : childGroup) target.add(setting);
+        }
+    }
+
+    /** Called from parent modules' onActivate/onDeactivate. */
+    public void syncMergedChildren(Module parent, boolean activating) {
+        List<Pair<Module, Setting<Boolean>>> children = mergedChildren.get(parent);
+        if (children == null) return;
+        for (Pair<Module, Setting<Boolean>> pair : children) {
+            if (activating) {
+                if (pair.getSecond().get()) pair.getFirst().enable();
+            } else {
+                pair.getFirst().disable();
+            }
+        }
     }
 
     void addActive(Module module) {
@@ -413,35 +486,12 @@ public class Modules extends System<Modules> {
     }
 
     private void initCombat() {
-        add(new AnchorAura());
-        add(new AntiAnvil());
-        add(new AntiBed());
-        add(new ArrowDodge());
-        add(new AttributeSwap());
-        add(new AutoAnvil());
         add(new AutoArmor());
-        add(new AutoCity());
         add(new AutoEXP());
-        add(new AutoLog());
         add(new AutoTotem());
-        add(new AutoTrap());
-        add(new AutoWeapon());
-        add(new AutoWeb());
-        add(new BedAura());
-        add(new BowAimbot());
-        add(new BowSpam());
-        add(new Burrow());
         add(new Criticals());
-        add(new CrystalAura());
-        add(new Hitboxes());
-        add(new HoleFiller());
         add(new KillAura());
         add(new Offhand());
-        add(new Quiver());
-        add(new SelfAnvil());
-        add(new SelfTrap());
-        add(new SelfWeb());
-        add(new Surround());
     }
 
     private void initPlayer() {
@@ -451,90 +501,34 @@ public class Modules extends System<Modules> {
         add(new AutoEat());
         add(new AutoClicker());
         add(new AutoFish());
-        add(new AutoGap());
         add(new AutoMend());
         add(new AutoReplenish());
-        add(new AutoRespawn());
         add(new AutoTool());
-        add(new BreakDelay());
-        add(new ChestSwap());
-        add(new EXPThrower());
-        add(new FakePlayer());
-        add(new FastUse());
-        add(new GhostHand());
-        add(new InstantRebreak());
-        add(new LiquidInteract());
-        add(new MiddleClickExtra());
-        add(new Multitask());
-        add(new NameProtect());
-        add(new NoInteract());
-        add(new NoMiningTrace());
-        add(new NoRotate());
-        add(new NoStatusEffects());
         add(new Portals());
-        add(new PotionSaver());
-        add(new Reach());
         add(new Rotation());
-        add(new SpeedMine());
     }
 
     private void initMovement() {
-        add(new AirJump());
-        add(new Anchor());
-        add(new AntiVoid());
-        add(new AutoJump());
-        add(new AutoWalk());
-        add(new AutoWasp());
-        add(new Blink());
-        add(new ClickTP());
-        add(new ElytraBoost());
         add(new ElytraFly());
-        add(new EntityControl());
-        add(new FastClimb());
-        add(new Flight());
         add(new GUIMove());
-        add(new HighJump());
-        add(new Jesus());
-        add(new LongJump());
-        add(new NoFall());
-        add(new NoSlow());
-        add(new Parkour());
-        add(new ReverseStep());
         add(new SafeWalk());
-        add(new Scaffold());
-        add(new Slippy());
         add(new Sneak());
-        add(new Speed());
-        add(new Spider());
         add(new Sprint());
-        add(new Step());
-        add(new TridentBoost());
-        add(new Velocity());
     }
 
     private void initRender() {
-        add(new BetterTab());
         add(new BetterTooltips());
         add(new BlockESP());
-        add(new BlockSelection());
-        add(new Blur());
-        add(new BossStack());
         add(new Breadcrumbs());
-        add(new BreakIndicators());
         add(new CameraTweaks());
         add(new Chams());
-        add(new CityESP());
-        add(new EntityOwner());
         add(new ESP());
         add(new Freecam());
         add(new FreeLook());
         add(new Fullbright());
         add(new HandView());
-        add(new HoleESP());
-        add(new ItemPhysics());
         add(new ItemHighlight());
         add(new LightOverlay());
-        add(new LogoutSpots());
         add(new Marker());
         add(new Nametags());
         add(new NoRender());
@@ -542,63 +536,30 @@ public class Modules extends System<Modules> {
         add(new StorageESP());
         add(new TimeChanger());
         add(new Tracers());
-        add(new Trail());
-        add(new Trajectories());
-        add(new TunnelESP());
-        add(new VoidESP());
         add(new WallHack());
-        add(new WaypointsModule());
-        add(new WeatherChanger());
         add(new Xray());
         add(new Zoom());
     }
 
     private void initWorld() {
-        add(new Ambience());
-        add(new AutoBreed());
-        add(new AutoBrewer());
-        add(new AutoMount());
-        add(new AutoNametag());
-        add(new AutoShearer());
         add(new AutoSign());
         add(new AutoSmelter());
-        add(new BuildHeight());
-        add(new Collisions());
-        add(new EChestFarmer());
         add(new EndermanLook());
-        add(new Flamethrower());
         add(new HighwayBuilder());
-        add(new LiquidFiller());
-        add(new NoGhostBlocks());
         add(new Nuker());
-        add(new PacketMine());
-        add(new StashFinder());
         add(new SpawnProofer());
         add(new Timer());
-        add(new VeinMiner());
 
         if (BaritoneUtils.IS_AVAILABLE) {
-            add(new Excavator());
-            add(new InfinityMiner());
         }
     }
 
     private void initMisc() {
-        add(new AntiPacketKick());
-        add(new AutoReconnect());
-        add(new BetterBeacons());
         add(new BetterChat());
-        add(new BookBot());
-        add(new DiscordPresence());
         add(new InventoryTweaks());
-        add(new MessageAura());
         add(new Notebot());
-        add(new Notifier());
-        add(new PacketCanceller());
         add(new PacketLogger());
-        add(new ServerSpoof());
         add(new SoundBlocker());
-        add(new Spam());
         add(new Swarm());
     }
 }

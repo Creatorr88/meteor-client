@@ -19,7 +19,8 @@ import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.modes.B
 import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.modes.Packet;
 import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.modes.Pitch40;
 import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.modes.Vanilla;
-import meteordevelopment.meteorclient.systems.modules.player.ChestSwap;
+import meteordevelopment.meteorclient.utils.player.FindItemResult;
+import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.meteorclient.systems.modules.player.Rotation;
 import meteordevelopment.meteorclient.systems.modules.render.Freecam;
 import meteordevelopment.orbit.EventHandler;
@@ -305,7 +306,7 @@ public class ElytraFly extends Module {
 
     public final Setting<ChestSwapMode> chestSwap = sgInventory.add(new EnumSetting.Builder<ChestSwapMode>()
         .name("chest-swap")
-        .description("Enables ChestSwap when toggling this module.")
+        .description("Swaps chestplate and elytra when toggling this module.")
         .defaultValue(ChestSwapMode.Never)
         .build()
     );
@@ -371,12 +372,22 @@ public class ElytraFly extends Module {
         super(Categories.Movement, "elytra-fly", "Gives you more control over your elytra.");
     }
 
+    // Swaps the worn chestplate with an elytra from the inventory, or vice versa.
+    // Inlined from the removed ChestSwap module.
+    private void swapChest() {
+        boolean wearingElytra = mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA;
+        FindItemResult result = wearingElytra
+            ? InvUtils.find(stack -> stack.getItem() != Items.ELYTRA && stack.has(DataComponents.EQUIPPABLE) && stack.get(DataComponents.EQUIPPABLE).slot() == EquipmentSlot.CHEST)
+            : InvUtils.find(Items.ELYTRA);
+        if (result.found()) InvUtils.move().from(result.slot()).toArmor(2);
+    }
+
     @Override
     public void onActivate() {
         currentMode.onActivate();
         if ((chestSwap.get() == ChestSwapMode.Always || chestSwap.get() == ChestSwapMode.WaitForGround)
             && mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() != Items.ELYTRA && isActive()) {
-            Modules.get().get(ChestSwap.class).swap();
+            swapChest();
         }
     }
 
@@ -385,7 +396,7 @@ public class ElytraFly extends Module {
         if (autoPilot.get()) mc.options.keyUp.setDown(false);
 
         if (chestSwap.get() == ChestSwapMode.Always && mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
-            Modules.get().get(ChestSwap.class).swap();
+            swapChest();
         } else if (chestSwap.get() == ChestSwapMode.WaitForGround) {
             enableGroundListener();
         }
@@ -528,7 +539,7 @@ public class ElytraFly extends Module {
         private void chestSwapGroundListener(PlayerMoveEvent event) {
             if (mc.player != null && mc.player.onGround()) {
                 if (mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {
-                    Modules.get().get(ChestSwap.class).swap();
+                    swapChest();
                     disableGroundListener();
                 }
             }
