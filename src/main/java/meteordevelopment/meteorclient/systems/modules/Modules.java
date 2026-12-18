@@ -488,6 +488,7 @@ public class Modules extends System<Modules> {
     private void initCombat() {
         add(new AutoArmor());
         add(new AutoEXP());
+        add(new AutoLog());
         add(new AutoTotem());
         add(new Criticals());
         add(new KillAura());

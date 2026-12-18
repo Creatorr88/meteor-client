@@ -2,12 +2,12 @@
 <img src="https://meteorclient.com/icon.png" alt="meteor-client-logo" width="15%"/>
 </p>
 
-<h1 align="center">Bailey's Meteor — 48 Modules</h1>
+<h1 align="center">Bailey's Meteor — 49 Modules</h1>
 <p align="center">Latest Meteor Client, stripped down to just the modules Bailey actually uses.</p>
 
 <div align="center">
     <img src="https://img.shields.io/badge/Minecraft-26.3-blue" alt="Minecraft 26.3"/>
-    <img src="https://img.shields.io/badge/modules-48-purple" alt="48 modules"/>
+    <img src="https://img.shields.io/badge/modules-49-purple" alt="49 modules"/>
     <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0"/>
     <img src="https://img.shields.io/badge/fork%20of-Meteor%20Client-orange" alt="Fork of Meteor Client"/>
 </div>
@@ -15,7 +15,7 @@
 ## What this fork is
 
 A personal fork of [Meteor Client](https://github.com/MeteorDevelopment/meteor-client)
-(latest master, Minecraft **26.3**), cut from 169 modules down to the **48**
+(latest master, Minecraft **26.3**), cut from 169 modules down to the **49**
 Bailey picked. Everything else is untouched: original Meteor GUI look,
 categories, and HUD — no reskin, just Meteor's own theme settings for
 customizing colors, opacity, and scale.

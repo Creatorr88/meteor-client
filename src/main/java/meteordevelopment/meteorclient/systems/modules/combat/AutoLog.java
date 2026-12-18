@@ -15,7 +15,6 @@ import meteordevelopment.meteorclient.systems.friends.Friends;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.Modules;
-import meteordevelopment.meteorclient.systems.modules.misc.AutoReconnect;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.entity.DamageUtils;
 import meteordevelopment.meteorclient.utils.player.PlayerUtils;
@@ -25,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
@@ -92,12 +90,6 @@ public class AutoLog extends Module {
         .build()
     );
 
-    private final Setting<Boolean> toggleAutoReconnect = sgGeneral.add(new BoolSetting.Builder()
-        .name("toggle-auto-reconnect")
-        .description("Whether to disable Auto Reconnect after a logout.")
-        .defaultValue(true)
-        .build()
-    );
 
     // Entities
 
@@ -258,12 +250,6 @@ public class AutoLog extends Module {
     private void disconnect(Component reason) {
         MutableComponent text = Component.literal("[AutoLog] ");
         text.append(reason);
-
-        AutoReconnect autoReconnect = Modules.get().get(AutoReconnect.class);
-        if (autoReconnect.isActive() && toggleAutoReconnect.get()) {
-            text.append(Component.literal("\n\nINFO - AutoReconnect was disabled").withColor(CommonColors.GRAY));
-            autoReconnect.toggle();
-        }
 
         mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(text));
     }

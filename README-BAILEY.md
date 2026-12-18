@@ -1,4 +1,4 @@
-# Bailey's Meteor fork — 48 modules
+# Bailey's Meteor fork — 49 modules
 
 Fork of latest Meteor Client master (commit `3407b83`, Minecraft **26.3**,
 Fabric Loader 0.19.5, Fabric API 0.162.0+26.3), stripped to the modules
@@ -27,14 +27,14 @@ Stardust, Jeff, Bayware) and Base Brain will **not** load in this client.
 
 ## What changed
 
-### Removed: 111 of 169 modules
-Kept 58, deleted 111, per Bailey's yes/no review (unlisted = no).
+### Removed: 110 of 169 modules
+Kept 59, deleted 110, per Bailey's yes/no review (unlisted = no).
 Deleted module files, their sole-purpose mixins, and the Wasp command is gone; references from kept code were cleaned up minimally
 (e.g. KillAura's pause-on-CrystalAura setting, AutoEat's aura list,
 HighwayBuilder's warnings about deleted modules, Swarm's infinity-miner
 subcommand). One unregistered upstream file (AntiAnchor) was also deleted.
 
-### Merged: 58 registered → 48 visible in the GUI
+### Merged: 59 registered → 49 visible in the GUI
 Merges are surface-level on purpose: the child modules still exist and work
 internally (so mixins and cross-module calls keep working), but they're
 hidden from the GUI list/search/favorites. Each child gets a toggle plus its
@@ -120,13 +120,16 @@ camera-facing lines — the hook points are `PostProcessShader`
   username.
 - Language entries for deleted modules may still exist in lang files;
   harmless leftovers.
-- Registered/internal module count is 58; visible GUI count is 48.
+- Registered/internal module count is 59; visible GUI count is 49.
+- **Auto Log** added back 2026-12-18 at Bailey's request (Combat, original
+  position). Its `toggle-auto-reconnect` setting was removed because
+  Auto Reconnect was deleted per picks; everything else is upstream.
 
 ## Test checklist (first run on Bailey's PC)
 
 - [ ] `gradlew.bat build` finishes; paste errors back if not.
 - [ ] Game launches on Fabric 26.3 with the jar + Fabric API.
-- [ ] GUI opens (Right Shift); count visible modules = 48.
+- [ ] GUI opens (Right Shift); count visible modules = 49.
 - [ ] ESP: toggle Light / Blocks / storage / Items / Chams / Nametags /
       Wall Hack sections on and off while ESP is on; settings change things.
 - [ ] Tracers and Xray work as their own modules.
@@ -138,6 +141,7 @@ camera-facing lines — the hook points are `PostProcessShader`
 - [ ] ElytraFly chest swap on toggle (chestplate ↔ elytra both ways).
 - [ ] HighwayBuilder, Swarm command (`.swarm`), Notebot, Packet Logger.
 - [ ] KillAura, AutoEat, AutoArmor, AutoTool still behave.
+- [ ] Auto Log disconnects at set health / on totem pop (test in singleplayer first).
 - [ ] Rendering: ESP in Shader mode — glow looks smooth, not stepped;
       compare render-quality Off vs High.
 - [ ] Rendering: ESP Box mode + Storage ESP — gradient fill visible,
