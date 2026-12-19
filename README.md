@@ -3,11 +3,11 @@
 </p>
 
 <h1 align="center">Bailey's Meteor</h1>
-<p align="center"><b>Latest Meteor Client, stripped to the 49 modules Bailey actually uses.</b></p>
+<p align="center"><b>Latest Meteor Client, stripped to the 50 modules Bailey actually uses.</b></p>
 
 <div align="center">
     <img src="https://img.shields.io/badge/Minecraft-26.3-blue" alt="Minecraft 26.3"/>
-    <img src="https://img.shields.io/badge/modules-49_visible-purple" alt="49 visible modules"/>
+    <img src="https://img.shields.io/badge/modules-50_visible-purple" alt="50 visible modules"/>
     <img src="https://img.shields.io/badge/GUI-original_Meteor-orange" alt="Original Meteor GUI"/>
     <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0"/>
 </div>
@@ -15,14 +15,14 @@
 ## About
 
 A personal fork of [Meteor Client](https://github.com/MeteorDevelopment/meteor-client)
-(latest master, Minecraft **26.3**), cut from 169 modules down to **49 visible**
+(latest master, Minecraft **26.3**), cut from 169 modules down to **50 visible**
 ones. The original Meteor GUI, categories, and HUD are untouched — no reskin,
 just Meteor's own theme settings for colors, opacity, and scale.
 
 ## What's different from stock Meteor
 
-- **110 modules removed** — only Bailey's picks remain (59 registered,
-  49 visible after merges).
+- **110 modules removed** — only Bailey's picks remain (60 registered,
+  50 visible after merges).
 - **Merged modules** — related modules live as sections inside one parent
   instead of cluttering the list (see the indented rows below).
 - **Hand View eat slider** — an `eat-position` setting: `0` eats at screen
@@ -33,7 +33,7 @@ just Meteor's own theme settings for colors, opacity, and scale.
   gradient Tracers with optional glow. Tune it in **Config → Rendering**
   (quality Off/Low/Medium/High; Off = stock Meteor).
 
-## Modules (49)
+## Modules (50)
 
 ### Combat (5)
 
@@ -64,10 +64,11 @@ just Meteor's own theme settings for colors, opacity, and scale.
 | Portals | Allows you to use GUIs normally while in a Nether Portal |
 | Rotation | Changes/locks your yaw and pitch |
 
-### Movement (5)
+### Movement (6)
 
 | Module | What it does |
 |---|---|
+| AFK Vanilla Fly | Hands-off elytra cruise: locks altitude, smooth pitch, timed rockets (from Jeff by miles352) |
 | Elytra Fly | Gives you more control over your elytra |
 | GUI Move | Allows you to perform various actions while in GUIs |
 | Safe Walk | Prevents you from walking off blocks |

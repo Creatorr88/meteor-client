@@ -511,6 +511,7 @@ public class Modules extends System<Modules> {
     }
 
     private void initMovement() {
+        add(new AfkVanillaFly());
         add(new ElytraFly());
         add(new GUIMove());
         add(new SafeWalk());

@@ -1,4 +1,4 @@
-# Bailey's Meteor fork — 49 modules
+# Bailey's Meteor fork — 50 modules
 
 Fork of latest Meteor Client master (commit `3407b83`, Minecraft **26.3**,
 Fabric Loader 0.19.5, Fabric API 0.162.0+26.3), stripped to the modules
@@ -28,13 +28,13 @@ Stardust, Jeff, Bayware) and Base Brain will **not** load in this client.
 ## What changed
 
 ### Removed: 110 of 169 modules
-Kept 59, deleted 110, per Bailey's yes/no review (unlisted = no).
+Kept 59 from Bailey's yes/no review (unlisted = no), plus AFK Vanilla Fly added later = 60 registered, 50 visible.
 Deleted module files, their sole-purpose mixins, and the Wasp command is gone; references from kept code were cleaned up minimally
 (e.g. KillAura's pause-on-CrystalAura setting, AutoEat's aura list,
 HighwayBuilder's warnings about deleted modules, Swarm's infinity-miner
 subcommand). One unregistered upstream file (AntiAnchor) was also deleted.
 
-### Merged: 59 registered → 49 visible in the GUI
+### Merged: 60 registered → 50 visible in the GUI
 Merges are surface-level on purpose: the child modules still exist and work
 internally (so mixins and cross-module calls keep working), but they're
 hidden from the GUI list/search/favorites. Each child gets a toggle plus its
@@ -120,12 +120,14 @@ camera-facing lines — the hook points are `PostProcessShader`
   username.
 - Language entries for deleted modules may still exist in lang files;
   harmless leftovers.
-- Registered/internal module count is 59; visible GUI count is 49.
+- Registered/internal module count is 60; visible GUI count is 50.
 - **Auto Log** added back 2026-12-18 at Bailey's request (Combat, original
   position). Its `toggle-auto-reconnect` setting was removed because
   Auto Reconnect was deleted per picks; everything else is upstream.
 
-## Modules (49)
+AFK Vanilla Fly: behavior from Jeff (miles352/meteor-stashhunting-addon) AFKVanillaFly; no license file in that repo, so reimplemented originally here with credit.
+
+## Modules (50)
 
 ### Combat (5)
 
@@ -156,10 +158,11 @@ camera-facing lines — the hook points are `PostProcessShader`
 | Portals | Allows you to use GUIs normally while in a Nether Portal |
 | Rotation | Changes/locks your yaw and pitch |
 
-### Movement (5)
+### Movement (6)
 
 | Module | What it does |
 |---|---|
+| AFK Vanilla Fly | Hands-off elytra cruise: locks altitude, smooth pitch, timed rockets (behavior from Jeff by miles352; original reimplementation, Jeff has no license file) |
 | Elytra Fly | Gives you more control over your elytra |
 | GUI Move | Allows you to perform various actions while in GUIs |
 | Safe Walk | Prevents you from walking off blocks |
@@ -220,7 +223,7 @@ camera-facing lines — the hook points are `PostProcessShader`
 
 - [ ] `gradlew.bat build` finishes; paste errors back if not.
 - [ ] Game launches on Fabric 26.3 with the jar + Fabric API.
-- [ ] GUI opens (Right Shift); count visible modules = 49.
+- [ ] GUI opens (Right Shift); count visible modules = 50.
 - [ ] ESP: toggle Light / Blocks / storage / Items / Chams / Nametags /
       Wall Hack sections on and off while ESP is on; settings change things.
 - [ ] Tracers and Xray work as their own modules.
