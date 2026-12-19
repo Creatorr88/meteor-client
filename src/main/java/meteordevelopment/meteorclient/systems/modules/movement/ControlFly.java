@@ -162,6 +162,8 @@ public class ControlFly extends Module {
         if (elytraFly != null && elytraFly.isActive()) elytraFly.disable();
         AfkVanillaFly afk = Modules.get().get(AfkVanillaFly.class);
         if (afk != null && afk.isActive()) afk.disable();
+        Pitch40 pitch40 = Modules.get().get(Pitch40.class);
+        if (pitch40 != null && pitch40.isActive()) pitch40.disable();
 
         lastJumpPressed = false;
         incrementJumpTimer = false;

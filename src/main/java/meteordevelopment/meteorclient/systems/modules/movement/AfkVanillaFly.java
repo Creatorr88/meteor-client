@@ -17,6 +17,7 @@ import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.player.FindItemResult;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.orbit.EventHandler;
@@ -67,6 +68,8 @@ public class AfkVanillaFly extends Module {
 
     @Override
     public void onActivate() {
+        Pitch40 pitch40 = Modules.get().get(Pitch40.class);
+        if (pitch40 != null && pitch40.isActive()) pitch40.disable();
         launched = false;
         yTarget = -1;
         lastRocketUse = 0;

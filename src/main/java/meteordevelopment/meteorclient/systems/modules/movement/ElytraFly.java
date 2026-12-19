@@ -252,6 +252,8 @@ public class ElytraFly extends Module {
 
     @Override
     public void onActivate() {
+        Pitch40 pitch40 = Modules.get().get(Pitch40.class);
+        if (pitch40 != null && pitch40.isActive()) pitch40.disable();
         if (mc.player == null || mc.player.getAbilities().mayfly) return;
 
         startSprinting = mc.player.isSprinting();

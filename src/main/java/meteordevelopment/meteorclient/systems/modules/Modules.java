@@ -514,6 +514,7 @@ public class Modules extends System<Modules> {
         add(new ControlFly());
         add(new ElytraFly());
         add(new NoJumpDelay());
+        add(new Pitch40());
         add(new GUIMove());
         add(new SafeWalk());
         add(new Sneak());
