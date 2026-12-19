@@ -28,13 +28,13 @@ Stardust, Jeff, Bayware) and Base Brain will **not** load in this client.
 ## What changed
 
 ### Removed: 110 of 169 modules
-Kept 59 from Bailey's yes/no review (unlisted = no), plus AFK Vanilla Fly added later = 60 registered, 50 visible.
+Kept 59 from Bailey's yes/no review (unlisted = no), plus AFK Vanilla Fly and No Jump Delay added later = 61 registered, 51 visible.
 Deleted module files, their sole-purpose mixins, and the Wasp command is gone; references from kept code were cleaned up minimally
 (e.g. KillAura's pause-on-CrystalAura setting, AutoEat's aura list,
 HighwayBuilder's warnings about deleted modules, Swarm's infinity-miner
 subcommand). One unregistered upstream file (AntiAnchor) was also deleted.
 
-### Merged: 60 registered → 50 visible in the GUI
+### Merged: 61 registered → 51 visible in the GUI
 Merges are surface-level on purpose: the child modules still exist and work
 internally (so mixins and cross-module calls keep working), but they're
 hidden from the GUI list/search/favorites. Each child gets a toggle plus its
@@ -110,9 +110,8 @@ camera-facing lines — the hook points are `PostProcessShader`
 `Renderer3D.line/boxLines`.
 
 ### Other small deviations / notes
-- **ElytraFly chest swap:** Chest Swap was deleted, so its swap was inlined
-  into ElytraFly (`swapChest()`): toggling ElytraFly still swaps
-  chestplate ↔ elytra per the existing `chest-swap` setting.
+- **Elytra Fly replaced (2026-12-18):** stock Meteor ElytraFly (Vanilla/Packet/Pitch40/Bounce modes) was removed at Bailey's request and replaced with an original reimplementation of Jeff's ElytraFlyPlusPlus behavior (miles352; Jeff has no license file, credited): bounce + motion-Y boost/tunnel bounce, pitch/yaw lock, Baritone highway obstacle passer with portal-trap avoidance (needs Baritone loaded; warns and runs bounce-only without it), chestplate fake-fly, and `toggle-elytra` chest swap (swap inlined, Chest Swap module stays deleted). Pose/glide mixins now key off fake-fly; bounce landing recast kept.
+- **No Jump Delay added (2026-12-18):** Jeff's module, original reimplementation; zeroes the jump cooldown each tick via the existing `LivingEntityAccessor`.
 - **Block outline:** deleting Block Selection removed its highlighted-hit
   outline hook in `LevelRendererMixin`; block outline falls back to
   vanilla/NoRender handling.
@@ -120,7 +119,7 @@ camera-facing lines — the hook points are `PostProcessShader`
   username.
 - Language entries for deleted modules may still exist in lang files;
   harmless leftovers.
-- Registered/internal module count is 60; visible GUI count is 50.
+- Registered/internal module count is 61; visible GUI count is 51.
 - **Auto Log** added back 2026-12-18 at Bailey's request (Combat, original
   position). Its `toggle-auto-reconnect` setting was removed because
   Auto Reconnect was deleted per picks; everything else is upstream.
@@ -158,12 +157,13 @@ AFK Vanilla Fly: behavior from Jeff (miles352/meteor-stashhunting-addon) AFKVani
 | Portals | Allows you to use GUIs normally while in a Nether Portal |
 | Rotation | Changes/locks your yaw and pitch |
 
-### Movement (6)
+### Movement (7)
 
 | Module | What it does |
 |---|---|
 | AFK Vanilla Fly | Hands-off elytra cruise: locks altitude, smooth pitch, timed rockets (behavior from Jeff by miles352; original reimplementation, Jeff has no license file) |
-| Elytra Fly | Gives you more control over your elytra |
+| Elytra Fly | Bounce elytra flight with motion-Y boost, Baritone highway obstacle passer + portal-trap avoidance, chestplate fake-fly (ElytraFlyPlusPlus behavior from Jeff by miles352; replaces stock ElytraFly); original reimplementation, Jeff has no license file |
+| No Jump Delay | Removes the delay between jumps (behavior from Jeff by miles352; original reimplementation) |
 | GUI Move | Allows you to perform various actions while in GUIs |
 | Safe Walk | Prevents you from walking off blocks |
 | Sneak | Sneaks for you |
@@ -232,7 +232,8 @@ AFK Vanilla Fly: behavior from Jeff (miles352/meteor-stashhunting-addon) AFKVani
 - [ ] Hand View eat-position: eat with main hand and offhand at -1, 0, 1;
       check with non-default hand position/scale/rotation.
 - [ ] GUI theme settings: change scale, accent color, background opacity.
-- [ ] ElytraFly chest swap on toggle (chestplate ↔ elytra both ways).
+- [ ] Elytra Fly: bounce on a highway, motion-Y boost, pitch/yaw lock; obstacle passer with Baritone loaded; chestplate fake-fly with elytra in hotbar; toggle-elytra swap both ways.
+- [ ] No Jump Delay: hold jump, continuous bouncing with no pause.
 - [ ] HighwayBuilder, Swarm command (`.swarm`), Notebot, Packet Logger.
 - [ ] KillAura, AutoEat, AutoArmor, AutoTool still behave.
 - [ ] Auto Log disconnects at set health / on totem pop (test in singleplayer first).

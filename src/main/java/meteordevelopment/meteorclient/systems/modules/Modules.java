@@ -30,7 +30,6 @@ import meteordevelopment.meteorclient.systems.modules.combat.*;
 import meteordevelopment.meteorclient.systems.modules.misc.*;
 import meteordevelopment.meteorclient.systems.modules.misc.swarm.Swarm;
 import meteordevelopment.meteorclient.systems.modules.movement.*;
-import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.ElytraFly;
 import meteordevelopment.meteorclient.systems.modules.player.*;
 import meteordevelopment.meteorclient.systems.modules.render.*;
 import meteordevelopment.meteorclient.systems.modules.render.blockesp.BlockESP;
@@ -513,6 +512,7 @@ public class Modules extends System<Modules> {
     private void initMovement() {
         add(new AfkVanillaFly());
         add(new ElytraFly());
+        add(new NoJumpDelay());
         add(new GUIMove());
         add(new SafeWalk());
         add(new Sneak());
