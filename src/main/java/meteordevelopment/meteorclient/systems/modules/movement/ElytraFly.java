@@ -13,8 +13,6 @@ package meteordevelopment.meteorclient.systems.modules.movement;
 
 import baritone.api.BaritoneAPI;
 import baritone.api.pathing.goals.GoalBlock;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import meteordevelopment.meteorclient.events.entity.player.PlayerMoveEvent;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.events.world.ChunkDataEvent;
@@ -29,25 +27,19 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.world.Timer;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.player.FindItemResult;
+import meteordevelopment.meteorclient.utils.player.FakeFly;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
-import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
-import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
 
 /**
  * Bounce elytra flight with a motion-Y speed boost, optional Baritone
@@ -476,63 +468,22 @@ public class ElytraFly extends Module {
     }
 
     private void tickFakeFly() {
-        FindItemResult elytra = InvUtils.findInHotbar(Items.ELYTRA);
-        if (!elytra.found()) return;
-
-        // Briefly swap the hotbar elytra into the chest slot server-side,
-        // start gliding, then swap back so the chestplate stays worn.
-        swapChestSlotWithHotbar(elytra.slot());
-        sendStartFlyingPacket();
+        if (!FakeFly.tick()) return;
 
         if (bounce.get() && mc.player.onGround()
             && (!motionYBoost.get() || Utils.getPlayerSpeed().multiply(1, 0, 1).length() < speed.get())) {
             mc.player.jumpFromGround();
         }
-
-        swapChestSlotWithHotbar(elytra.slot());
-    }
-
-    private void swapChestSlotWithHotbar(int hotbarSlot) {
-        ItemStack chestItem = mc.player.getInventory().getItem(38);
-        ItemStack hotbarItem = mc.player.getInventory().getItem(hotbarSlot);
-
-        Int2ObjectMap<HashedStack> changedSlots = new Int2ObjectOpenHashMap<>();
-        changedSlots.put(6, HashedStack.create(hotbarItem, mc.getConnection().decoratedHashOpsGenenerator()));
-        changedSlots.put(hotbarSlot + 36, HashedStack.create(chestItem, mc.getConnection().decoratedHashOpsGenenerator()));
-
-        mc.player.connection.send(new ServerboundContainerClickPacket(
-            mc.player.containerMenu.containerId,
-            mc.player.containerMenu.getStateId(),
-            (short) 6,
-            (byte) hotbarSlot,
-            ContainerInput.SWAP,
-            changedSlots,
-            HashedStack.EMPTY
-        ));
     }
 
     private void sendStartFlyingPacket() {
-        if (mc.player == null) return;
-        mc.player.connection.send(new ServerboundPlayerCommandPacket(
-            mc.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
+        FakeFly.sendStartFlyingPacket();
     }
-
-    private static final List<Identifier> EQUIP_SOUNDS = List.of(
-        Identifier.parse("minecraft:item.armor.equip_generic"),
-        Identifier.parse("minecraft:item.armor.equip_netherite"),
-        Identifier.parse("minecraft:item.armor.equip_elytra"),
-        Identifier.parse("minecraft:item.armor.equip_diamond"),
-        Identifier.parse("minecraft:item.armor.equip_gold"),
-        Identifier.parse("minecraft:item.armor.equip_iron"),
-        Identifier.parse("minecraft:item.armor.equip_chain"),
-        Identifier.parse("minecraft:item.armor.equip_leather"),
-        Identifier.parse("minecraft:item.elytra.flying")
-    );
 
     @EventHandler
     private void onPlaySound(PlaySoundEvent event) {
         if (!fakeFly.get()) return;
-        if (EQUIP_SOUNDS.contains(event.sound.getIdentifier())) event.cancel();
+        if (FakeFly.isEquipSound(event.sound.getIdentifier())) event.cancel();
     }
 
     @EventHandler

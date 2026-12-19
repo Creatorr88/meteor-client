@@ -12,6 +12,7 @@ import meteordevelopment.meteorclient.events.entity.DropItemsEvent;
 import meteordevelopment.meteorclient.events.entity.player.CanWalkOnFluidEvent;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.movement.Sprint;
+import meteordevelopment.meteorclient.systems.modules.movement.ControlFly;
 import meteordevelopment.meteorclient.systems.modules.movement.ElytraFly;
 import meteordevelopment.meteorclient.systems.modules.render.HandView;
 import meteordevelopment.meteorclient.systems.modules.render.NoRender;
@@ -72,7 +73,7 @@ public abstract class LivingEntityMixin extends Entity {
     private boolean isGlidingHook(boolean original) {
         if ((Object) this != mc.player) return original;
 
-        if (Modules.get().get(ElytraFly.class).canPacketEfly()) {
+        if ((Modules.get().get(ElytraFly.class).canPacketEfly() || Modules.get().get(ControlFly.class).canPacketEfly())) {
             return true;
         }
 

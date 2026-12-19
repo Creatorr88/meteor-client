@@ -28,13 +28,13 @@ Stardust, Jeff, Bayware) and Base Brain will **not** load in this client.
 ## What changed
 
 ### Removed: 110 of 169 modules
-Kept 59 from Bailey's yes/no review (unlisted = no), plus AFK Vanilla Fly and No Jump Delay added later = 61 registered, 51 visible.
+Kept 59 from Bailey's yes/no review (unlisted = no), plus AFK Vanilla Fly, No Jump Delay and Control Fly added later = 62 registered, 52 visible.
 Deleted module files, their sole-purpose mixins, and the Wasp command is gone; references from kept code were cleaned up minimally
 (e.g. KillAura's pause-on-CrystalAura setting, AutoEat's aura list,
 HighwayBuilder's warnings about deleted modules, Swarm's infinity-miner
 subcommand). One unregistered upstream file (AntiAnchor) was also deleted.
 
-### Merged: 61 registered → 51 visible in the GUI
+### Merged: 62 registered → 52 visible in the GUI
 Merges are surface-level on purpose: the child modules still exist and work
 internally (so mixins and cross-module calls keep working), but they're
 hidden from the GUI list/search/favorites. Each child gets a toggle plus its
@@ -119,7 +119,7 @@ camera-facing lines — the hook points are `PostProcessShader`
   username.
 - Language entries for deleted modules may still exist in lang files;
   harmless leftovers.
-- Registered/internal module count is 61; visible GUI count is 51.
+- Registered/internal module count is 62; visible GUI count is 52.
 - **Auto Log** added back 2026-12-18 at Bailey's request (Combat, original
   position). Its `toggle-auto-reconnect` setting was removed because
   Auto Reconnect was deleted per picks; everything else is upstream.
@@ -157,11 +157,12 @@ AFK Vanilla Fly: behavior from Jeff (miles352/meteor-stashhunting-addon) AFKVani
 | Portals | Allows you to use GUIs normally while in a Nether Portal |
 | Rotation | Changes/locks your yaw and pitch |
 
-### Movement (7)
+### Movement (8)
 
 | Module | What it does |
 |---|---|
 | AFK Vanilla Fly | Hands-off elytra cruise: locks altitude, smooth pitch, timed rockets (behavior from Jeff by miles352; original reimplementation, Jeff has no license file) |
+| Control Fly | Controlled elytra flight, Vanilla/Packet modes (stock Meteor mode logic, GPL-3.0), WASD/jump/sneak steering, chestplate fake-fly (from Jeff by miles352) |
 | Elytra Fly | Bounce elytra flight with motion-Y boost, Baritone highway obstacle passer + portal-trap avoidance, chestplate fake-fly (ElytraFlyPlusPlus behavior from Jeff by miles352; replaces stock ElytraFly); original reimplementation, Jeff has no license file |
 | No Jump Delay | Removes the delay between jumps (behavior from Jeff by miles352; original reimplementation) |
 | GUI Move | Allows you to perform various actions while in GUIs |
@@ -244,3 +245,7 @@ AFK Vanilla Fly: behavior from Jeff (miles352/meteor-stashhunting-addon) AFKVani
 - [ ] Rendering: Tracers line-width/gradient/glow/through-walls on/off.
 - [ ] Rendering: FPS with many entities at High vs Low; Iris shader pack
       on/off if used.
+
+
+- **Control Fly added (2026-12-18):** new Movement module with Vanilla/Packet modes adapted from stock Meteor ElytraFly mode logic (GPL-3.0, upstream 3407b83): WASD/jump/sneak steering, horizontal/vertical speed, acceleration (Vanilla), fall multiplier, auto-take-off, stop-in-water, no-unloaded-chunks, chestplate fake-fly + toggle-elytra. Jeff has no control/vanilla/packet fly module — only chestplate fake-fly inside ElytraFlyPlusPlus; that fake-fly logic now lives in shared `utils/player/FakeFly.java` used by both Elytra Fly and Control Fly (original reimplementation, credited to miles352). Turning Control Fly on disables Elytra Fly / AFK Vanilla Fly so they don't fight. Pose/glide mixins check fake-fly on either module.
+- [ ] Control Fly: Vanilla steering + acceleration; Packet steering; chestplate fake-fly in both modes; auto-take-off; conflict auto-disable of Elytra Fly/AFK Vanilla Fly.

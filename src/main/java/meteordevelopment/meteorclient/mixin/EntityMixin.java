@@ -14,6 +14,7 @@ import meteordevelopment.meteorclient.events.entity.player.PlayerMoveEvent;
 import meteordevelopment.meteorclient.mixininterface.ICamera;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.movement.*;
+import meteordevelopment.meteorclient.systems.modules.movement.ControlFly;
 import meteordevelopment.meteorclient.systems.modules.movement.ElytraFly;
 import meteordevelopment.meteorclient.systems.modules.render.ESP;
 import meteordevelopment.meteorclient.systems.modules.render.FreeLook;
@@ -103,7 +104,7 @@ public abstract class EntityMixin {
     private void getPoseHook(CallbackInfoReturnable<Pose> cir) {
         if ((Object) this != mc.player) return;
 
-        if (Modules.get().get(ElytraFly.class).canPacketEfly()) {
+        if ((Modules.get().get(ElytraFly.class).canPacketEfly() || Modules.get().get(ControlFly.class).canPacketEfly())) {
             cir.setReturnValue(Pose.FALL_FLYING);
         }
     }
