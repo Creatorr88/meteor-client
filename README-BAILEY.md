@@ -125,6 +125,97 @@ camera-facing lines — the hook points are `PostProcessShader`
   position). Its `toggle-auto-reconnect` setting was removed because
   Auto Reconnect was deleted per picks; everything else is upstream.
 
+## Modules (49)
+
+### Combat (5)
+
+| Module | What it does |
+|---|---|
+| Auto Armor | Automatically equips armor |
+| Auto Log | Automatically disconnects you when certain requirements are met |
+| Criticals | Performs critical attacks when you hit your target |
+| Kill Aura | Attacks specified entities around you |
+| Offhand | Allows you to hold specified items in your offhand |
+| ↳ Auto Totem | *Inside Offhand* — automatically equips a totem in your offhand |
+
+### Player (12)
+
+| Module | What it does |
+|---|---|
+| Air Place | Places a block where your crosshair is pointing |
+| Anti AFK | Performs different actions to prevent getting kicked while AFK |
+| Anti Hunger | Reduces (does NOT remove) hunger consumption |
+| Auto Clicker | Automatically clicks |
+| Auto Eat | Automatically eats food |
+| Auto Fish | Automatically fishes for you |
+| Auto Mend | Automatically replaces items in your offhand with mending when fully repaired |
+| ↳ Auto EXP | *Inside Auto Mend* — automatically repairs your armor and tools in PvP |
+| Auto Replenish | Automatically refills items in your hotbar, main hand, or offhand |
+| Auto Tool | Automatically switches to the most effective tool when performing an action |
+| Fake Player | Spawns a client-side fake player for testing |
+| Portals | Allows you to use GUIs normally while in a Nether Portal |
+| Rotation | Changes/locks your yaw and pitch |
+
+### Movement (5)
+
+| Module | What it does |
+|---|---|
+| Elytra Fly | Gives you more control over your elytra |
+| GUI Move | Allows you to perform various actions while in GUIs |
+| Safe Walk | Prevents you from walking off blocks |
+| Sneak | Sneaks for you |
+| Sprint | Automatically sprints |
+
+### Render (14)
+
+| Module | What it does |
+|---|---|
+| Better Tooltips | Displays more useful tooltips for certain items |
+| Camera Tweaks | Allows modification of the third person camera |
+| ESP | Renders entities through walls — one module, sections below |
+| ↳ Light | *Light Overlay* — shows blocks where mobs can spawn |
+| ↳ Blocks | *Block ESP* (specified blocks through walls) + *Storage ESP* (specified storage blocks) |
+| ↳ Entities | ESP's own entity settings |
+| ↳ Items | *Item Highlight* — highlights selected items in GUIs |
+| ↳ Chams | Tweaks rendering of entities |
+| ↳ Nametags | Customizable nametags above players, items, and other entities |
+| ↳ Wall Hack | Makes blocks translucent |
+| Freecam | Allows the camera to move away from the player |
+| Free Look | Allows more rotation options in third person |
+| Fullbright | Lights up your world |
+| Hand View | Alters the way items are rendered in your hands (+ eat-position slider) |
+| Marker | Renders shapes — useful for large scale projects |
+| ↳ Breadcrumbs | *Inside Marker* — displays a trail behind where you have walked |
+| No Render | Disables certain animations or overlays from rendering |
+| Pop Chams | Renders a ghost where players pop totem |
+| Time Changer | Set a custom time |
+| Tracers | Tracer lines to specified entities — thick, gradient, optional glow |
+| Xray | Only renders specified blocks — good for mining |
+| Zoom | Zooms your view |
+
+### World (7)
+
+| Module | What it does |
+|---|---|
+| Auto Sign | Automatically writes signs — the first sign's text will be used |
+| Auto Smelter | Automatically smelts items from your inventory |
+| Enderman Look | Either looks at all Endermen or prevents you from looking at them |
+| Highway Builder | Automatically builds highways |
+| Nuker | Breaks blocks around you |
+| Spawn Proofer | Automatically spawnproofs unlit areas |
+| Timer | Changes the speed of everything in your game |
+
+### Misc (6)
+
+| Module | What it does |
+|---|---|
+| Better Chat | Improves your chat experience in various ways |
+| Inventory Tweaks | Various inventory related utilities |
+| Notebot | Plays noteblocks |
+| Packet Logger | Allows you to log certain packets |
+| Sound Blocker | Cancels out selected sounds |
+| Swarm | Control multiple instances of Meteor from one central host |
+
 ## Test checklist (first run on Bailey's PC)
 
 - [ ] `gradlew.bat build` finishes; paste errors back if not.
