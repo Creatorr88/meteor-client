@@ -30,7 +30,6 @@ public abstract class FluidRendererMixin {
     @Unique
     private static final ThreadLocal<Integer> ALPHAS = ThreadLocal.withInitial(() -> -1);
     @Unique
-    @Unique
     private static final ThreadLocal<Boolean> FORCE_XRAY_FLUID_SIDES = ThreadLocal.withInitial(() -> false);
     @Unique
     private Xray xray;

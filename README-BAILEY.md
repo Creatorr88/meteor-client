@@ -6,8 +6,9 @@ Bailey picked on 2026-12-18. Original Meteor GUI, categories/tabs, and HUD are u
 asked for a high-quality rendering upgrade, so the rendering backbone
 below was added on top; no renames beyond the merges.
 
-**Not compiled yet** — the build machine here doesn't have the RAM/JDK for
-Gradle + Loom. First build happens on Bailey's PC; paste any errors back.
+**Compiles** — `gradlew build` succeeds on JDK 25 (verified 2026-12-19,
+after fixing three leftover compile errors). Not yet tested in-game; see the
+test checklist below.
 
 ## Build (Windows)
 

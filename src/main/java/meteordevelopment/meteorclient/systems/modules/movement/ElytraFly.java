@@ -420,7 +420,7 @@ public class ElytraFly extends Module {
             double searchDistance = distance.get();
 
             if (portalTrap != null) {
-                searchDistance += mc.player.position().distanceTo(portalTrap.getCenter());
+                searchDistance += mc.player.position().distanceTo(Vec3.atCenterOf(portalTrap));
                 portalTrap = null;
                 info("Pathing around portal.");
             }
@@ -435,9 +435,9 @@ public class ElytraFly extends Module {
                 }
 
                 Vec3 direction = yawToDirection(yaw.get());
-                Vec3 fromStart = mc.player.position().subtract(startPos.get().getCenter());
+                Vec3 fromStart = mc.player.position().subtract(Vec3.atCenterOf(startPos.get()));
                 double along = fromStart.multiply(new Vec3(1, 0, 1)).dot(direction);
-                Vec3 onLine = startPos.get().getCenter().add(direction.scale(along));
+                Vec3 onLine = Vec3.atCenterOf(startPos.get()).add(direction.scale(along));
                 Vec3 candidate = onLine.add(direction.scale(searchDistance));
                 goal = new BlockPos((int) Math.floor(candidate.x), targetY.get(), (int) Math.floor(candidate.z));
                 searchDistance++;
